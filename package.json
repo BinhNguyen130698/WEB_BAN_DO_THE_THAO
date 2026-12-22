@@ -1,0 +1,11 @@
+{
+  "name": "binh-sport",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test server/test/"
+  }
+}
