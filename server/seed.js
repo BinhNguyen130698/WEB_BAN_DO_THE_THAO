@@ -3,14 +3,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { openDb, ROOT, setSetting, tx } from './db.js';
+import { openDb, ROOT } from './db.js';
+import { setSetting, tx } from '../js/core/store.js';
 import { hashPassword } from './auth.js';
-import { INNER_WARDS, searchText, slugify, SPORTS } from './util.js';
+import { INNER_WARDS, searchText, slugify, SPORTS } from '../js/core/util.js';
 
 const spec = (f) => fs.readFileSync(path.join(ROOT, 'File Spec', f), 'utf8').replace(/\r\n/g, '\n').normalize('NFC');
 const HOLE = /\[ĐIỀN:/;
 const CATS = { 'Giày thể thao': 'giay', 'Dép thể thao': 'dep', 'Balo thể thao': 'balo', 'Quần thể thao': 'quan', 'Áo thể thao': 'ao' };
-const PAGE_URL = { '01-trang-chu.md': '/', '02-ve-chung-toi.md': '/ve-chung-toi', '03-san-pham.md': '/san-pham', '04-chinh-sach-ban-hang.md': '/chinh-sach' };
+const PAGE_URL = { '01-trang-chu.md': 'index.html', '02-ve-chung-toi.md': 've-chung-toi.html', '03-san-pham.md': 'danh-muc.html', '04-chinh-sach-ban-hang.md': 'chinh-sach.html' };
 const POLICY = ['cs-dat-hang', 'cs-thanh-toan', 'cs-van-chuyen', 'cs-kiem-hang', 'cs-doi-hang', 'cs-bao-mat', 'cs-ho-tro'];
 
 const section = (md, title) => md.split(/^## /m).find((s) => s.startsWith(title + '\n'))?.slice(title.length + 1).trim() ?? '';
@@ -52,13 +53,13 @@ export function seed(db, { copyFiles = true, adminPassword = process.env.ADMIN_P
         const price = Number(field(b, 'Giá bán').replace(/\D/g, ''));
         if (!code || !price) throw new Error(`Thiếu mã hoặc giá: ${name}`);
         const id = addProduct.run(code, s, name, cat, slugify(field(b, 'Đối tượng')), desc.trim(), field(b, 'Chất liệu'), field(b, 'Đặc điểm nổi bật'), field(b, 'Dung tích') || null,
-          searchText(name, code), price, `/models/${s}.glb`, `/images/thumbs/${s}.png`, field(b, 'Màu sắc'), featured.includes(name) ? 1 : 0).lastInsertRowid;
+          searchText(name, code), price, `assets/models/${s}.glb`, `assets/images/thumbs/${s}.png`, field(b, 'Màu sắc'), featured.includes(name) ? 1 : 0).lastInsertRowid;
         for (const sp of field(b, 'Môn').split(',').map(slugify)) {
           if (!SPORTS[sp]) throw new Error(`Môn lạ: ${sp} (${name})`);
           addSport.run(id, sp);
         }
         for (const size of (field(b, 'Kích cỡ') || 'Freesize').split(',')) addVariant.run(id, size.trim());
-        if (copyFiles) fs.copyFileSync(path.join(ROOT, 'Images', title, `WBDTT_${name}.glb`), path.join(ROOT, 'public', 'models', `${s}.glb`));
+        if (copyFiles) fs.copyFileSync(path.join(ROOT, 'Images', title, `WBDTT_${name}.glb`), path.join(ROOT, 'assets', 'models', `${s}.glb`));
       }
     });
 

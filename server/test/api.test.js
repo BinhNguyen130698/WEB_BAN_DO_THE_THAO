@@ -1,6 +1,9 @@
 // Kiểm thử tự động:  node --test server/test/
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
 import { openDb } from '../db.js';
 import { seed } from '../seed.js';
 import { createApp } from '../server.js';
@@ -121,10 +124,16 @@ test('quản trị: cài đặt bản đồ, video và nội dung', async () => 
   assert.equal((await guest('POST', '/api/cart/quote', { items: [{ variant_id: variant('AO02', 'M').id, quantity: 1 }], province: 'Hà Nội', ward: 'Ba Đình' })).data.shipping_fee, 30000);
 });
 test('trang và bảo vệ file', async () => {
-  for (const p of ['/', '/san-pham', '/san-pham/giay-chay-bo-sprint-x-nam', '/chinh-sach', '/admin']) assert.equal((await guest('GET', p)).status, 200, p);
-  assert.match((await guest('GET', '/san-pham/giay-chay-bo-sprint-x-nam')).data, /<title>Giày chạy bộ Sprint X Nam/);
-  for (const p of ['/khong-co', '/san-pham/khong-co', '/..%2fdata%2fshop.db', '/%2e%2e/server/server.js', '/admin/..%2fserver/server.js']) assert.equal((await guest('GET', p)).status, 404, p);
+  for (const p of ['/', '/danh-muc.html', '/san-pham.html?sp=giay-chay-bo-sprint-x-nam', '/chinh-sach.html', '/admin/', '/js/core/app.js']) assert.equal((await guest('GET', p)).status, 200, p);
+  assert.match((await guest('GET', '/')).data, /<html data-server/);
+  for (const p of ['/khong-co', '/data/shop.db', '/server/server.js', '/..%2fdata%2fshop.db', '/js/..%2fdata%2fshop.db', '/js/..%2fserver/server.js', '/package.json', '/.git/config']) assert.equal((await guest('GET', p)).status, 404, p);
   assert.equal((await guest('POST', '/api/orders', {}, { origin: 'https://trang-la.example' })).status, 403);
+});
+test('file dữ liệu cho GitHub Pages: đủ sản phẩm, không có đơn và tài khoản, ảnh và mẫu 3D có thật', () => {
+  const root = new URL('../../', import.meta.url), web = new DatabaseSync(fileURLToPath(new URL('assets/db/shop.db', root)), { readOnly: true });
+  const all = web.prepare('SELECT model_path, thumb_path FROM products').all(); assert.equal(all.length, 35);
+  for (const p of all) for (const f of [p.model_path, p.thumb_path]) assert.ok(existsSync(new URL(f, root)), f);
+  for (const t of ['orders', 'customers', 'admins', 'sessions']) assert.equal(web.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0, t);
 });
 test('nội dung nạp từ File Spec không còn chỗ trống hay link .md', () => {
   const all = JSON.stringify([db.prepare('SELECT * FROM pages').all(), db.prepare('SELECT * FROM settings').all(), db.prepare('SELECT * FROM products').all()]);

@@ -1,7 +1,8 @@
 # Kế hoạch website bán đồ thể thao Bình Sport
 
-> Phiên bản kế hoạch: 1.5 — ngày 23/12/2026 (website đã làm xong giai đoạn 1–7; trước đó: phí ship theo khu vực, đồng kiểm, đổi hàng 3 ngày, không bảo hành)
+> Phiên bản kế hoạch: 1.6 — ngày 23/12/2026 (website đã làm xong giai đoạn 1–7; trước đó: phí ship theo khu vực, đồng kiểm, đổi hàng 3 ngày, không bảo hành)
 > Mục đích: **bài tập vibe coding**, không bán hàng thật.
+> **Cập nhật 1.6:** web chạy được trên GitHub Pages và Go Live, không cần máy chủ. SQLite chạy trong trình duyệt bằng sql.js; máy chủ Node.js là lựa chọn thêm. Các trang nằm ở thư mục ngoài cùng, địa chỉ dạng `san-pham.html?sp=<slug>`, ảnh và mẫu 3D trong `assets/`. Chỗ nào bên dưới khác với mục này thì lấy theo `README.md`.
 > Phạm vi: phiên bản đầu tiên (v1), chạy thử trên máy cá nhân trước khi đưa lên mạng.
 
 ---
