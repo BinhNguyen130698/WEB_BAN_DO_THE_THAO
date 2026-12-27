@@ -1,7 +1,8 @@
-import '../layout.js';
+import { me } from '../layout.js';
 import { $, api, asset, boot, esc, money } from '../api.js';
 import * as cart from '../cart.js';
 
+await me; // chờ phiên đăng nhập, nếu không giỏ hàng của khách đã đăng nhập bị từ chối
 const main = $('#main'); let seq = 0;
 async function draw() {
   const my = ++seq, items = cart.read();
